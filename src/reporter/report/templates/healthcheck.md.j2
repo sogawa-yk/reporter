@@ -1,0 +1,105 @@
+# OCI ヘルスチェックレポート
+
+{% if report.warnings %}
+> **⚠ 警告: このレポートは一部のデータが欠落しています**
+{% for warning in report.warnings %}
+> - {{ warning }}
+{% endfor %}
+
+---
+
+{% endif %}
+**生成日時**: {{ report.generated_at.strftime('%Y-%m-%d %H:%M:%S UTC') }}
+**テナンシ**: {{ report.tenant_id }}
+**対象期間**: {{ report.period_start.strftime('%Y-%m-%d') }} 〜 {{ report.period_end.strftime('%Y-%m-%d') }}
+**合計コスト**: {{ report.total_cost }} {{ report.currency }}
+
+---
+
+## リソース・コスト突合結果
+
+{% if report.reconciled_items %}
+| リソース名 | サービス | 種別 | 状態 | コスト ({{ report.currency }}) |
+|------------|----------|------|------|------|
+{% for item in report.reconciled_items %}
+{% if item.resource %}
+| {{ item.resource.display_name }} | {{ item.resource.service }} | {{ item.resource.resource_type }} | {{ item.resource.lifecycle_state }} | {{ item.total_cost }} |
+{% else %}
+| （リソース情報なし）{{ " - " + item.costs[0].resource_name if item.costs and item.costs[0].resource_name else "" }} | {{ item.costs[0].service if item.costs else "N/A" }} | - | - | {{ item.total_cost }} |
+{% endif %}
+{% endfor %}
+{% else %}
+リソースが見つかりませんでした。
+{% endif %}
+
+{% if report.anomalies %}
+---
+
+## 異常検知結果
+
+**検出された異常: {{ report.anomalies | length }} 件**
+
+| リソース名 | サービス | 状態 | コスト ({{ report.currency }}) | 異常種別 |
+|------------|----------|------|------|----------|
+{% for item in report.anomalies %}
+| {{ item.resource.display_name if item.resource else "N/A" }} | {{ item.resource.service if item.resource else "N/A" }} | {{ item.resource.lifecycle_state if item.resource else "N/A" }} | {{ item.total_cost }} | 停止中だが課金あり |
+{% endfor %}
+{% else %}
+
+---
+
+## 異常検知結果
+
+異常リソースなし
+{% endif %}
+
+{% if report.service_summaries %}
+---
+
+## コスト上位サービス
+
+| サービス | 合計コスト ({{ report.currency }}) | リソース数 |
+|----------|------|------------|
+{% for summary in report.service_summaries %}
+| {{ summary.service }} | {{ summary.total_cost }} | {{ summary.resources | length }} |
+{% endfor %}
+
+{% for summary in report.service_summaries %}
+### {{ summary.service }}（{{ summary.total_cost }} {{ summary.currency }}）
+
+| リソース名 | 種別 | 状態 | コスト ({{ summary.currency }}) |
+|------------|------|------|------|
+{% for item in summary.resources %}
+{% if item.resource %}
+| {{ item.resource.display_name }} | {{ item.resource.resource_type }} | {{ item.resource.lifecycle_state }} | {{ item.total_cost }} |
+{% else %}
+| （リソース情報なし）{{ " - " + item.costs[0].resource_name if item.costs and item.costs[0].resource_name else "" }} | - | - | {{ item.total_cost }} |
+{% endif %}
+{% endfor %}
+
+{% endfor %}
+{% endif %}
+
+{% if report.unmatched_costs %}
+---
+
+## 突合不可コスト（リソース情報なし）
+
+| サービス | リソース名 | コスト ({{ report.currency }}) |
+|----------|------------|------|
+{% for cost in report.unmatched_costs %}
+| {{ cost.service }} | {{ cost.resource_name or "N/A" }} | {{ cost.computed_amount }} |
+{% endfor %}
+{% endif %}
+
+{% if report.unmatched_resources %}
+---
+
+## コスト情報なしリソース
+
+| リソース名 | サービス | 種別 | 状態 |
+|------------|----------|------|------|
+{% for res in report.unmatched_resources %}
+| {{ res.display_name }} | {{ res.service }} | {{ res.resource_type }} | {{ res.lifecycle_state }} |
+{% endfor %}
+{% endif %}
