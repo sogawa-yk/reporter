@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from reporter.web.db import ChatDB
@@ -40,6 +41,12 @@ def create_app() -> FastAPI:
     app.include_router(router, prefix="/api")
     app.include_router(ws_router)
 
-    app.mount("/", StaticFiles(directory=str(STATIC_DIR), html=True), name="static")
+    # 静的ファイル（CSS, JS）を /static パスで配信
+    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+    # ルート URL で index.html を返す
+    @app.get("/")
+    async def index():
+        return FileResponse(STATIC_DIR / "index.html")
 
     return app
