@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OCI ヘルスチェック チャット</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <div id="app">
+        <aside id="sidebar">
+            <div class="sidebar-header">
+                <h2>会話一覧</h2>
+                <button id="new-chat-btn" title="新しい会話">＋</button>
+            </div>
+            <ul id="conversation-list"></ul>
+        </aside>
+        <main id="chat-area">
+            <header id="chat-header">
+                <h1>OCI ヘルスチェック チャット</h1>
+            </header>
+            <div id="messages"></div>
+            <div id="input-area">
+                <textarea id="message-input" placeholder="メッセージを入力..." rows="1"></textarea>
+                <button id="send-btn" title="送信">送信</button>
+            </div>
+        </main>
+    </div>
+    <script src="/chat.js"></script>
+</body>
+</html>
