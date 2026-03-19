@@ -1,32 +1,74 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OCI ヘルスチェック チャット</title>
-    <link rel="stylesheet" href="/static/style.css">
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OCI ヘルスチェック チャット</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="data:,">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
 </head>
-<body>
-    <div id="app">
-        <aside id="sidebar">
-            <div class="sidebar-header">
-                <h2>会話一覧</h2>
-                <button id="new-chat-btn" title="新しい会話">＋</button>
-            </div>
-            <ul id="conversation-list"></ul>
-        </aside>
-        <main id="chat-area">
-            <header id="chat-header">
-                <h1>OCI ヘルスチェック チャット</h1>
-            </header>
-            <div id="messages"></div>
-            <div id="input-area">
-                <textarea id="message-input" placeholder="メッセージを入力..." rows="1"></textarea>
-                <button id="send-btn" title="送信">送信</button>
-            </div>
-        </main>
+<body x-data>
+
+  <header>
+    <div class="header-inner">
+      <h1>OCI ヘルスチェック チャット</h1>
+      <div class="header-right">
+        <span class="health-indicator">
+          <span class="health-dot"
+                x-bind:class="$store.app.backendHealthy ? 'dot-green' : 'dot-red'"></span>
+          <span x-text="$store.app.backendHealthy ? '接続中' : '切断'"></span>
+        </span>
+      </div>
     </div>
-    <script src="/static/chat.js"></script>
+  </header>
+
+  <main>
+    <!-- チャット表示エリア -->
+    <div class="chat-messages" id="messages">
+      <template x-for="msg in $store.app.messages" :key="msg.id || msg.created_at">
+        <div class="message" x-bind:class="msg.role">
+          <div class="message-bubble" x-bind:class="{ 'report': msg.message_type === 'report', 'error': msg.message_type === 'error' }">
+            <div x-show="msg.role === 'assistant' && (msg.message_type === 'text' || msg.message_type === 'report')"
+                 x-html="$store.app.renderMarkdown(msg.content)"></div>
+            <div x-show="msg.role === 'user' || msg.message_type === 'error'"
+                 x-text="msg.content"></div>
+          </div>
+        </div>
+      </template>
+
+      <!-- ローディング -->
+      <div x-show="$store.app.loading" class="message assistant">
+        <div class="message-bubble loading-bubble">
+          <div class="spinner"></div>
+          <span>考え中...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 入力エリア -->
+    <div class="query-area">
+      <form @submit.prevent="$store.app.submitQuery()">
+        <div class="query-input-group">
+          <input type="text"
+                 x-model="$store.app.queryText"
+                 placeholder="メッセージを入力..."
+                 maxlength="1000"
+                 class="query-input"
+                 x-bind:disabled="$store.app.loading">
+          <button type="submit"
+                  class="submit-btn"
+                  x-bind:disabled="!$store.app.queryText.trim() || $store.app.loading">
+            <span x-show="!$store.app.loading">送信</span>
+            <span x-show="$store.app.loading" class="spinner-btn"></span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script src="/static/chat.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3/dist/cdn.min.js" defer></script>
+
 </body>
 </html>

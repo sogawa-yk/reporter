@@ -1,204 +1,249 @@
-/* OCI ヘルスチェック チャット UI */
-* { margin: 0; padding: 0; box-sizing: border-box; }
+/* ============================================
+ * OCI ヘルスチェック チャット - スタイルシート
+ * ============================================ */
+
+:root {
+  --color-primary: #0d6efd;
+  --color-primary-hover: #0b5ed7;
+  --color-error: #dc3545;
+  --color-healthy: #28a745;
+  --color-unhealthy: #dc3545;
+  --color-bg: #f5f7fa;
+  --color-surface: #fff;
+  --color-border: #dee2e6;
+  --color-text: #212529;
+  --color-text-secondary: #6c757d;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+  --radius: 8px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
 
 body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", sans-serif;
-    background: #f5f5f5;
-    height: 100vh;
-    overflow: hidden;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, "Noto Sans JP", sans-serif;
+  line-height: 1.6;
+  color: var(--color-text);
+  background: var(--color-bg);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
-#app {
-    display: flex;
-    height: 100vh;
+/* --- ヘッダー --- */
+header {
+  background: var(--color-surface);
+  margin: 0 -1.5rem;
+  padding: 0 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
 }
 
-/* サイドバー */
-#sidebar {
-    width: 260px;
-    background: #1a1a2e;
-    color: #e0e0e0;
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0.875rem 0;
 }
 
-.sidebar-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 16px;
-    border-bottom: 1px solid #333;
+.header-inner h1 { font-size: 1.125rem; font-weight: 700; margin: 0; }
+
+.header-right { display: flex; align-items: center; gap: 1rem; }
+
+.health-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
 }
 
-.sidebar-header h2 { font-size: 14px; font-weight: 600; }
-
-#new-chat-btn {
-    background: #4a90d9;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    padding: 6px 12px;
-    cursor: pointer;
-    font-size: 14px;
+.health-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  display: inline-block;
 }
 
-#new-chat-btn:hover { background: #357abd; }
+.dot-green { background-color: var(--color-healthy); box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.2); }
+.dot-red { background-color: var(--color-unhealthy); box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.2); }
 
-#conversation-list {
-    list-style: none;
-    overflow-y: auto;
-    flex: 1;
-    padding: 8px;
+/* --- メイン --- */
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
 }
 
-#conversation-list li {
-    padding: 10px 12px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 13px;
-    margin-bottom: 4px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+/* --- チャットメッセージエリア --- */
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.5rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
-#conversation-list li:hover { background: #2a2a4a; }
-#conversation-list li.active { background: #3a3a6a; }
-
-/* チャットエリア */
-#chat-area {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-}
-
-#chat-header {
-    padding: 16px 24px;
-    background: white;
-    border-bottom: 1px solid #e0e0e0;
-}
-
-#chat-header h1 { font-size: 16px; color: #333; }
-
-#messages {
-    flex: 1;
-    overflow-y: auto;
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-
-/* メッセージ */
 .message {
-    max-width: 80%;
-    padding: 12px 16px;
-    border-radius: 12px;
-    line-height: 1.6;
-    font-size: 14px;
-    word-wrap: break-word;
+  display: flex;
 }
 
-.message.user {
-    align-self: flex-end;
-    background: #4a90d9;
-    color: white;
-    border-bottom-right-radius: 4px;
+.message.user { justify-content: flex-end; }
+.message.assistant { justify-content: flex-start; }
+
+.message-bubble {
+  max-width: 80%;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  word-wrap: break-word;
+  animation: fadeIn 0.3s ease;
 }
 
-.message.assistant {
-    align-self: flex-start;
-    background: white;
-    color: #333;
-    border-bottom-left-radius: 4px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+.message.user .message-bubble {
+  background: var(--color-primary);
+  color: #fff;
+  border-bottom-right-radius: 2px;
 }
 
-.message.error {
-    align-self: flex-start;
-    background: #fff0f0;
-    color: #cc0000;
-    border-left: 3px solid #cc0000;
+.message.assistant .message-bubble {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-bottom-left-radius: 2px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--color-border);
 }
 
-.message.progress {
-    align-self: flex-start;
-    background: #f0f7ff;
-    color: #4a90d9;
-    font-style: italic;
+.message-bubble.error {
+  background: #fff5f5 !important;
+  color: var(--color-error) !important;
+  border-left: 3px solid var(--color-error) !important;
 }
 
-/* レポート表示 */
-.message.report {
-    max-width: 95%;
-    background: white;
-    border-left: 3px solid #4a90d9;
+.message-bubble.report {
+  max-width: 95%;
+  border-left: 3px solid var(--color-primary);
 }
 
-.message.report table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 8px 0;
-    font-size: 13px;
+.message-bubble.report table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5rem 0;
+  font-size: 0.8125rem;
 }
 
-.message.report th, .message.report td {
-    padding: 6px 10px;
-    border: 1px solid #e0e0e0;
-    text-align: left;
+.message-bubble.report th,
+.message-bubble.report td {
+  padding: 0.5rem 0.625rem;
+  border: 1px solid #e0e0e0;
+  text-align: left;
 }
 
-.message.report th { background: #f5f5f5; font-weight: 600; }
-.message.report h1, .message.report h2, .message.report h3 { margin: 12px 0 8px; }
-.message.report h1 { font-size: 18px; }
-.message.report h2 { font-size: 15px; }
-.message.report h3 { font-size: 14px; }
+.message-bubble.report th { background: #f8f9fa; font-weight: 600; }
+.message-bubble.report h1 { font-size: 1.125rem; margin: 0.75rem 0 0.5rem; }
+.message-bubble.report h2 { font-size: 1rem; margin: 0.75rem 0 0.5rem; }
+.message-bubble.report h3 { font-size: 0.875rem; margin: 0.5rem 0; }
 
-/* 入力エリア */
-#input-area {
-    padding: 16px 24px;
-    background: white;
-    border-top: 1px solid #e0e0e0;
-    display: flex;
-    gap: 12px;
-    align-items: flex-end;
+.loading-bubble {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-text-secondary);
+  font-style: italic;
 }
 
-#message-input {
-    flex: 1;
-    padding: 10px 14px;
-    border: 1px solid #d0d0d0;
-    border-radius: 8px;
-    font-size: 14px;
-    font-family: inherit;
-    resize: none;
-    max-height: 120px;
-    line-height: 1.4;
+/* --- 入力エリア --- */
+.query-area {
+  flex-shrink: 0;
+  padding: 1rem 0;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg);
 }
 
-#message-input:focus { outline: none; border-color: #4a90d9; }
-
-#send-btn {
-    background: #4a90d9;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    padding: 10px 20px;
-    cursor: pointer;
-    font-size: 14px;
-    white-space: nowrap;
+.query-input-group {
+  display: flex;
+  gap: 0.75rem;
+  background: var(--color-surface);
+  padding: 0.75rem;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--color-border);
 }
 
-#send-btn:hover { background: #357abd; }
-#send-btn:disabled { background: #ccc; cursor: not-allowed; }
+.query-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  background: var(--color-bg);
+}
 
-/* モバイル対応 */
+.query-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.12);
+  background: var(--color-surface);
+}
+
+.submit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--color-primary);
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, transform 0.1s;
+  flex-shrink: 0;
+}
+
+.submit-btn:hover:not(:disabled) { background: var(--color-primary-hover); transform: translateY(-1px); }
+.submit-btn:active:not(:disabled) { transform: translateY(0); }
+.submit-btn:disabled { background: #adb5bd; cursor: not-allowed; }
+
+/* --- スピナー --- */
+.spinner, .spinner-btn {
+  width: 16px; height: 16px;
+  border: 2px solid rgba(0,0,0,0.1);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
+
+.spinner-btn {
+  border-color: rgba(255,255,255,0.4);
+  border-top-color: #fff;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* --- レスポンシブ --- */
 @media (max-width: 768px) {
-    #sidebar { width: 0; overflow: hidden; position: absolute; z-index: 10; height: 100vh; transition: width 0.3s; }
-    #sidebar.open { width: 260px; }
-    .message { max-width: 95%; }
-    .message.report { max-width: 100%; }
-    #input-area { padding: 12px 16px; }
+  body { padding: 0 1rem; }
+  header { margin: 0 -1rem; padding: 0 1rem; }
+  .query-input-group { flex-direction: column; }
+  .submit-btn { width: 100%; }
+  .message-bubble { max-width: 90%; }
+  .message-bubble.report { max-width: 100%; }
 }

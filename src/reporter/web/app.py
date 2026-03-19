@@ -36,15 +36,12 @@ def create_app() -> FastAPI:
     )
 
     from reporter.web.routes import router
-    from reporter.web.ws import ws_router
 
     app.include_router(router, prefix="/api")
-    app.include_router(ws_router)
 
-    # 静的ファイル（CSS, JS）を /static パスで配信
+    # 静的ファイル配信
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
-    # ルート URL で index.html を返す
     @app.get("/")
     async def index():
         return FileResponse(STATIC_DIR / "index.html")
