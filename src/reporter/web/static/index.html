@@ -6,7 +6,6 @@
   <title>OCI ヘルスチェック チャット</title>
   <link rel="stylesheet" href="/static/style.css">
   <link rel="icon" href="data:,">
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
 </head>
 <body x-data>
 
@@ -26,10 +25,10 @@
   <main>
     <!-- チャット表示エリア -->
     <div class="chat-messages" id="messages">
-      <template x-for="msg in $store.app.messages" :key="msg.id || msg.created_at">
+      <template x-for="msg in $store.app.messages" :key="msg.id">
         <div class="message" x-bind:class="msg.role">
-          <div class="message-bubble" x-bind:class="{ 'report': msg.message_type === 'report', 'error': msg.message_type === 'error' }">
-            <div x-show="msg.role === 'assistant' && (msg.message_type === 'text' || msg.message_type === 'report')"
+          <div class="message-bubble" x-bind:class="{ 'report': msg.message_type === 'report', 'error-bubble': msg.message_type === 'error' }">
+            <div x-show="msg.role === 'assistant' && msg.message_type !== 'error'"
                  x-html="$store.app.renderMarkdown(msg.content)"></div>
             <div x-show="msg.role === 'user' || msg.message_type === 'error'"
                  x-text="msg.content"></div>
@@ -67,8 +66,12 @@
     </div>
   </main>
 
+  <!-- Application scripts (must load before Alpine) -->
+  <script src="/static/vendor/marked.min.js" defer></script>
   <script src="/static/chat.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3/dist/cdn.min.js" defer></script>
+
+  <!-- Alpine must load last so alpine:init fires after stores are registered -->
+  <script src="/static/vendor/alpine.min.js" defer></script>
 
 </body>
 </html>
