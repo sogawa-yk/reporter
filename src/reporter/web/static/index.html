@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OCI ヘルスチェック チャット</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="data:,">
+</head>
+<body x-data>
+
+  <header>
+    <div class="header-inner">
+      <h1>OCI ヘルスチェック チャット</h1>
+      <div class="header-right">
+        <span class="health-indicator">
+          <span class="health-dot"
+                x-bind:class="$store.app.backendHealthy ? 'dot-green' : 'dot-red'"></span>
+          <span x-text="$store.app.backendHealthy ? '接続中' : '切断'"></span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- チャット表示エリア -->
+    <div class="chat-messages" id="messages">
+      <template x-for="msg in $store.app.messages" :key="msg.id">
+        <div class="message" x-bind:class="msg.role">
+          <div class="message-bubble" x-bind:class="{ 'report': msg.message_type === 'report', 'error-bubble': msg.message_type === 'error' }">
+            <div x-show="msg.role === 'assistant' && msg.message_type !== 'error'"
+                 x-html="$store.app.renderMarkdown(msg.content)"></div>
+            <div x-show="msg.role === 'user' || msg.message_type === 'error'"
+                 x-text="msg.content"></div>
+          </div>
+        </div>
+      </template>
+
+      <!-- ローディング -->
+      <div x-show="$store.app.loading" class="message assistant">
+        <div class="message-bubble loading-bubble">
+          <div class="spinner"></div>
+          <span>考え中...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 入力エリア -->
+    <div class="query-area">
+      <form @submit.prevent="$store.app.submitQuery()">
+        <div class="query-input-group">
+          <input type="text"
+                 x-model="$store.app.queryText"
+                 placeholder="メッセージを入力..."
+                 maxlength="1000"
+                 class="query-input"
+                 x-bind:disabled="$store.app.loading">
+          <button type="submit"
+                  class="submit-btn"
+                  x-bind:disabled="!$store.app.queryText.trim() || $store.app.loading">
+            <span x-show="!$store.app.loading">送信</span>
+            <span x-show="$store.app.loading" class="spinner-btn"></span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- Application scripts (must load before Alpine) -->
+  <script src="/static/vendor/marked.min.js" defer></script>
+  <script src="/static/chat.js" defer></script>
+
+  <!-- Alpine must load last so alpine:init fires after stores are registered -->
+  <script src="/static/vendor/alpine.min.js" defer></script>
+
+</body>
+</html>
