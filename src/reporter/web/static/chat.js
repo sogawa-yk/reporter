@@ -13,10 +13,11 @@ document.addEventListener('alpine:init', () => {
 
     renderMarkdown(text) {
       if (!text) return '';
-      if (typeof marked !== 'undefined') {
-        return marked.parse(text);
+      let html = (typeof marked !== 'undefined') ? marked.parse(text) : text.replace(/\n/g, '<br>');
+      if (typeof DOMPurify !== 'undefined') {
+        html = DOMPurify.sanitize(html);
       }
-      return text.replace(/\n/g, '<br>');
+      return html;
     },
 
     async submitQuery() {
@@ -44,6 +45,11 @@ document.addEventListener('alpine:init', () => {
             conversation_id: this.conversationId,
           }),
         });
+
+        const contentType = resp.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+          throw new Error('サーバーから不正な応答が返されました。しばらく待ってから再度お試しください。');
+        }
 
         const data = await resp.json();
 
