@@ -151,9 +151,10 @@ class LLMClient:
                 msg_content = (msg.get("content") or "").strip()
                 if not msg_content:
                     continue
-                entry = genai_models.CohereMessage()
-                entry.role = "CHATBOT" if msg["role"] == "assistant" else "USER"
-                entry.message = msg_content
+                if msg["role"] == "assistant":
+                    entry = genai_models.CohereChatBotMessage(message=msg_content)
+                else:
+                    entry = genai_models.CohereUserMessage(message=msg_content)
                 chat_history.append(entry)
             if not chat_history:
                 chat_history = None
